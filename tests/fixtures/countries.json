@@ -1,0 +1,974 @@
+{
+ "en:albania": {
+  "name": {
+   "en": "Albania",
+   "de": "Albanien"
+  },
+  "country_code_2": {
+   "en": "AL"
+  }
+ },
+ "en:algeria": {
+  "name": {
+   "en": "Algeria",
+   "de": "Algerien"
+  },
+  "country_code_2": {
+   "en": "DZ"
+  }
+ },
+ "en:andorra": {
+  "name": {
+   "en": "Andorra",
+   "de": "Andorra"
+  },
+  "country_code_2": {
+   "en": "AD"
+  }
+ },
+ "en:australia": {
+  "name": {
+   "en": "Australia",
+   "de": "Australien"
+  },
+  "country_code_2": {
+   "en": "AU"
+  }
+ },
+ "en:austria": {
+  "name": {
+   "en": "Austria",
+   "de": "Österreich"
+  },
+  "country_code_2": {
+   "en": "AT"
+  }
+ },
+ "en:belarus": {
+  "name": {
+   "en": "Belarus",
+   "de": "Weißrussland"
+  },
+  "country_code_2": {
+   "en": "BY"
+  }
+ },
+ "en:belgium": {
+  "name": {
+   "en": "Belgium",
+   "de": "Belgien"
+  },
+  "country_code_2": {
+   "en": "BE"
+  }
+ },
+ "en:benin": {
+  "name": {
+   "en": "Benin",
+   "de": "Benin"
+  },
+  "country_code_2": {
+   "en": "BJ"
+  }
+ },
+ "en:bolivia": {
+  "name": {
+   "en": "Bolivia",
+   "de": "Bolivien"
+  },
+  "country_code_2": {
+   "en": "BO"
+  }
+ },
+ "en:bosnia-and-herzegovina": {
+  "name": {
+   "en": "Bosnia and Herzegovina",
+   "de": "Bosnien und Herzegowina"
+  },
+  "country_code_2": {
+   "en": "BA"
+  }
+ },
+ "en:brazil": {
+  "name": {
+   "en": "Brazil",
+   "de": "Brasilien"
+  },
+  "country_code_2": {
+   "en": "BR"
+  }
+ },
+ "en:bulgaria": {
+  "name": {
+   "en": "Bulgaria",
+   "de": "Bulgarien"
+  },
+  "country_code_2": {
+   "en": "BG"
+  }
+ },
+ "en:burundi": {
+  "name": {
+   "en": "Burundi",
+   "de": "Burundi"
+  },
+  "country_code_2": {
+   "en": "BI"
+  }
+ },
+ "en:cameroon": {
+  "name": {
+   "en": "Cameroon",
+   "de": "Kamerun"
+  },
+  "country_code_2": {
+   "en": "CM"
+  }
+ },
+ "en:canada": {
+  "name": {
+   "en": "Canada",
+   "de": "Kanada"
+  },
+  "country_code_2": {
+   "en": "CA"
+  }
+ },
+ "en:central-african-republic": {
+  "name": {
+   "en": "Central African Republic",
+   "de": "Zentralafrikanische Republik"
+  },
+  "country_code_2": {
+   "en": "CF"
+  }
+ },
+ "en:chad": {
+  "name": {
+   "en": "Chad",
+   "de": "Tschad"
+  },
+  "country_code_2": {
+   "en": "TD"
+  }
+ },
+ "en:china": {
+  "name": {
+   "en": "China",
+   "de": "China"
+  },
+  "country_code_2": {
+   "en": "CN"
+  }
+ },
+ "en:colombia": {
+  "name": {
+   "en": "Colombia",
+   "de": "Kolumbien"
+  },
+  "country_code_2": {
+   "en": "CO"
+  }
+ },
+ "en:comoros": {
+  "name": {
+   "en": "Comoros",
+   "de": "Komoren"
+  },
+  "country_code_2": {
+   "en": "KM"
+  }
+ },
+ "en:cote-d-ivoire": {
+  "name": {
+   "en": "Côte d'Ivoire",
+   "de": "Elfenbeinküste"
+  },
+  "country_code_2": {
+   "en": "CI"
+  }
+ },
+ "en:croatia": {
+  "name": {
+   "en": "Croatia",
+   "de": "Kroatien"
+  },
+  "country_code_2": {
+   "en": "HR"
+  }
+ },
+ "en:cyprus": {
+  "name": {
+   "en": "Cyprus",
+   "de": "Republik Zypern"
+  },
+  "country_code_2": {
+   "en": "CY"
+  }
+ },
+ "en:czech-republic": {
+  "name": {
+   "en": "Czech Republic",
+   "de": "Tschechien"
+  },
+  "country_code_2": {
+   "en": "CZ"
+  }
+ },
+ "en:democratic-republic-of-the-congo": {
+  "name": {
+   "en": "Democratic Republic of the Congo",
+   "de": "Demokratische Republik Kongo"
+  },
+  "country_code_2": {
+   "en": "CD"
+  }
+ },
+ "en:denmark": {
+  "name": {
+   "en": "Denmark",
+   "de": "Dänemark"
+  },
+  "country_code_2": {
+   "en": "DK"
+  }
+ },
+ "en:djibouti": {
+  "name": {
+   "en": "Djibouti",
+   "de": "Dschibuti"
+  },
+  "country_code_2": {
+   "en": "DJ"
+  }
+ },
+ "en:equatorial-guinea": {
+  "name": {
+   "en": "Equatorial Guinea",
+   "de": "Äquatorialguinea"
+  },
+  "country_code_2": {
+   "en": "GQ"
+  }
+ },
+ "en:estonia": {
+  "name": {
+   "en": "Estonia",
+   "de": "Estland"
+  },
+  "country_code_2": {
+   "en": "EE"
+  }
+ },
+ "en:finland": {
+  "name": {
+   "en": "Finland",
+   "de": "Finnland"
+  },
+  "country_code_2": {
+   "en": "FI"
+  }
+ },
+ "en:france": {
+  "name": {
+   "en": "France",
+   "de": "Frankreich"
+  },
+  "country_code_2": {
+   "en": "FR"
+  }
+ },
+ "en:french-guiana": {
+  "name": {
+   "en": "French Guiana",
+   "de": "Französisch-Guayana"
+  },
+  "country_code_2": {
+   "en": "GF"
+  }
+ },
+ "en:french-polynesia": {
+  "name": {
+   "en": "French Polynesia",
+   "de": "Französisch-Polynesien"
+  },
+  "country_code_2": {
+   "en": "PF"
+  }
+ },
+ "en:french-southern-and-antarctic-lands": {
+  "name": {
+   "en": "French Southern and Antarctic Lands",
+   "de": "Französische Süd- und Antarktisgebiete"
+  },
+  "country_code_2": {
+   "en": "TF"
+  }
+ },
+ "en:gabon": {
+  "name": {
+   "en": "Gabon",
+   "de": "Gabun"
+  },
+  "country_code_2": {
+   "en": "GA"
+  }
+ },
+ "en:georgia": {
+  "name": {
+   "en": "Georgia",
+   "de": "Georgien"
+  },
+  "country_code_2": {
+   "en": "GE"
+  }
+ },
+ "en:germany": {
+  "name": {
+   "en": "Germany",
+   "de": "Deutschland"
+  },
+  "country_code_2": {
+   "en": "DE"
+  }
+ },
+ "en:ghana": {
+  "name": {
+   "en": "Ghana",
+   "de": "Ghana"
+  },
+  "country_code_2": {
+   "en": "GH"
+  }
+ },
+ "en:greece": {
+  "name": {
+   "en": "Greece",
+   "de": "Griechenland"
+  },
+  "country_code_2": {
+   "en": "GR"
+  }
+ },
+ "en:guadeloupe": {
+  "name": {
+   "en": "Guadeloupe",
+   "de": "Guadeloupe"
+  },
+  "country_code_2": {
+   "en": "GP"
+  }
+ },
+ "en:guernsey": {
+  "name": {
+   "en": "Guernsey",
+   "de": "Guernsey"
+  },
+  "country_code_2": {
+   "en": "GG"
+  }
+ },
+ "en:guinea": {
+  "name": {
+   "en": "Guinea",
+   "de": "Guinea"
+  },
+  "country_code_2": {
+   "en": "GN"
+  }
+ },
+ "en:haiti": {
+  "name": {
+   "en": "Haiti",
+   "de": "Haiti"
+  },
+  "country_code_2": {
+   "en": "HT"
+  }
+ },
+ "en:hungary": {
+  "name": {
+   "en": "Hungary",
+   "de": "Ungarn"
+  },
+  "country_code_2": {
+   "en": "HU"
+  }
+ },
+ "en:iceland": {
+  "name": {
+   "en": "Iceland",
+   "de": "Island"
+  },
+  "country_code_2": {
+   "en": "IS"
+  }
+ },
+ "en:india": {
+  "name": {
+   "en": "India",
+   "de": "Indien"
+  },
+  "country_code_2": {
+   "en": "IN"
+  }
+ },
+ "en:iraq": {
+  "name": {
+   "en": "Iraq",
+   "de": "Irak"
+  },
+  "country_code_2": {
+   "en": "IQ"
+  }
+ },
+ "en:ireland": {
+  "name": {
+   "en": "Ireland",
+   "de": "Irland"
+  },
+  "country_code_2": {
+   "en": "IE"
+  }
+ },
+ "en:israel": {
+  "name": {
+   "en": "Israel",
+   "de": "Israel"
+  },
+  "country_code_2": {
+   "en": "IL"
+  }
+ },
+ "en:italy": {
+  "name": {
+   "en": "Italy",
+   "de": "Italien"
+  },
+  "country_code_2": {
+   "en": "IT"
+  }
+ },
+ "en:japan": {
+  "name": {
+   "en": "Japan",
+   "de": "Japan"
+  },
+  "country_code_2": {
+   "en": "JP"
+  }
+ },
+ "en:kazakhstan": {
+  "name": {
+   "en": "Kazakhstan",
+   "de": "Kasachstan"
+  },
+  "country_code_2": {
+   "en": "KZ"
+  }
+ },
+ "en:latvia": {
+  "name": {
+   "en": "Latvia",
+   "de": "Lettland"
+  },
+  "country_code_2": {
+   "en": "LV"
+  }
+ },
+ "en:lebanon": {
+  "name": {
+   "en": "Lebanon",
+   "de": "Libanon"
+  },
+  "country_code_2": {
+   "en": "LB"
+  }
+ },
+ "en:liechtenstein": {
+  "name": {
+   "en": "Liechtenstein",
+   "de": "Liechtenstein"
+  },
+  "country_code_2": {
+   "en": "LI"
+  }
+ },
+ "en:lithuania": {
+  "name": {
+   "en": "Lithuania",
+   "de": "Litauen"
+  },
+  "country_code_2": {
+   "en": "LT"
+  }
+ },
+ "en:luxembourg": {
+  "name": {
+   "en": "Luxembourg",
+   "de": "Luxemburg"
+  },
+  "country_code_2": {
+   "en": "LU"
+  }
+ },
+ "en:madagascar": {
+  "name": {
+   "en": "Madagascar",
+   "de": "Madagaskar"
+  },
+  "country_code_2": {
+   "en": "MG"
+  }
+ },
+ "en:malta": {
+  "name": {
+   "en": "Malta",
+   "de": "Malta"
+  },
+  "country_code_2": {
+   "en": "MT"
+  }
+ },
+ "en:martinique": {
+  "name": {
+   "en": "Martinique",
+   "de": "Martinique"
+  },
+  "country_code_2": {
+   "en": "MQ"
+  }
+ },
+ "en:mauritania": {
+  "name": {
+   "en": "Mauritania",
+   "de": "Mauretanien"
+  },
+  "country_code_2": {
+   "en": "MR"
+  }
+ },
+ "en:mauritius": {
+  "name": {
+   "en": "Mauritius",
+   "de": "Mauritius"
+  },
+  "country_code_2": {
+   "en": "MU"
+  }
+ },
+ "en:mayotte": {
+  "name": {
+   "en": "Mayotte",
+   "de": "Mayotte"
+  },
+  "country_code_2": {
+   "en": "YT"
+  }
+ },
+ "en:mexico": {
+  "name": {
+   "en": "Mexico",
+   "de": "Mexiko"
+  },
+  "country_code_2": {
+   "en": "MX"
+  }
+ },
+ "en:moldova": {
+  "name": {
+   "en": "Moldova",
+   "de": "Moldawien"
+  },
+  "country_code_2": {
+   "en": "MD"
+  }
+ },
+ "en:monaco": {
+  "name": {
+   "en": "Monaco",
+   "de": "Monaco"
+  },
+  "country_code_2": {
+   "en": "MC"
+  }
+ },
+ "en:montenegro": {
+  "name": {
+   "en": "Montenegro",
+   "de": "Montenegro"
+  },
+  "country_code_2": {
+   "en": "ME"
+  }
+ },
+ "en:morocco": {
+  "name": {
+   "en": "Morocco",
+   "de": "Marokko"
+  },
+  "country_code_2": {
+   "en": "MA"
+  }
+ },
+ "en:netherlands": {
+  "name": {
+   "en": "Netherlands",
+   "de": "Niederlande"
+  },
+  "country_code_2": {
+   "en": "NL"
+  }
+ },
+ "en:new-caledonia": {
+  "name": {
+   "en": "New Caledonia",
+   "de": "Neukaledonien"
+  },
+  "country_code_2": {
+   "en": "NC"
+  }
+ },
+ "en:new-zealand": {
+  "name": {
+   "en": "New Zealand",
+   "de": "Neuseeland"
+  },
+  "country_code_2": {
+   "en": "NZ"
+  }
+ },
+ "en:norway": {
+  "name": {
+   "en": "Norway",
+   "de": "Norwegen"
+  },
+  "country_code_2": {
+   "en": "NO"
+  }
+ },
+ "en:pakistan": {
+  "name": {
+   "en": "Pakistan",
+   "de": "Pakistan"
+  },
+  "country_code_2": {
+   "en": "PK"
+  }
+ },
+ "en:philippines": {
+  "name": {
+   "en": "Philippines",
+   "de": "Philippinen"
+  },
+  "country_code_2": {
+   "en": "PH"
+  }
+ },
+ "en:poland": {
+  "name": {
+   "en": "Poland",
+   "de": "Polen"
+  },
+  "country_code_2": {
+   "en": "PL"
+  }
+ },
+ "en:portugal": {
+  "name": {
+   "en": "Portugal",
+   "de": "Portugal"
+  },
+  "country_code_2": {
+   "en": "PT"
+  }
+ },
+ "en:republic-of-the-congo": {
+  "name": {
+   "en": "Republic of the Congo",
+   "de": "Republik Kongo"
+  },
+  "country_code_2": {
+   "en": "CG"
+  }
+ },
+ "en:reunion": {
+  "name": {
+   "en": "Réunion",
+   "de": "Réunion"
+  },
+  "country_code_2": {
+   "en": "RE"
+  }
+ },
+ "en:romania": {
+  "name": {
+   "en": "Romania",
+   "de": "Rumänien"
+  },
+  "country_code_2": {
+   "en": "RO"
+  }
+ },
+ "en:russia": {
+  "name": {
+   "en": "Russia",
+   "de": "Russland"
+  },
+  "country_code_2": {
+   "en": "RU"
+  }
+ },
+ "en:rwanda": {
+  "name": {
+   "en": "Rwanda",
+   "de": "Ruanda"
+  },
+  "country_code_2": {
+   "en": "RW"
+  }
+ },
+ "en:saint-barthelemy": {
+  "name": {
+   "en": "Saint-Barthélemy",
+   "de": "Saint-Barthélemy"
+  },
+  "country_code_2": {
+   "en": "BL"
+  }
+ },
+ "en:saint-martin": {
+  "name": {
+   "en": "Saint Martin",
+   "de": "Saint-Martin"
+  },
+  "country_code_2": {
+   "en": "MF"
+  }
+ },
+ "en:saint-pierre-and-miquelon": {
+  "name": {
+   "en": "Saint Pierre and Miquelon",
+   "de": "Saint-Pierre und Miquelon"
+  },
+  "country_code_2": {
+   "en": "PM"
+  }
+ },
+ "en:saudi-arabia": {
+  "name": {
+   "en": "Saudi Arabia",
+   "de": "Saudi-Arabien"
+  },
+  "country_code_2": {
+   "en": "SA"
+  }
+ },
+ "en:senegal": {
+  "name": {
+   "en": "Senegal",
+   "de": "Senegal"
+  },
+  "country_code_2": {
+   "en": "SN"
+  }
+ },
+ "en:serbia": {
+  "name": {
+   "en": "Serbia",
+   "de": "Serbien"
+  },
+  "country_code_2": {
+   "en": "RS"
+  }
+ },
+ "en:seychelles": {
+  "name": {
+   "en": "Seychelles",
+   "de": "Seychellen"
+  },
+  "country_code_2": {
+   "en": "SC"
+  }
+ },
+ "en:singapore": {
+  "name": {
+   "en": "Singapore",
+   "de": "Singapur"
+  },
+  "country_code_2": {
+   "en": "SG"
+  }
+ },
+ "en:slovakia": {
+  "name": {
+   "en": "Slovakia",
+   "de": "Slowakei"
+  },
+  "country_code_2": {
+   "en": "SK"
+  }
+ },
+ "en:slovenia": {
+  "name": {
+   "en": "Slovenia",
+   "de": "Slowenien"
+  },
+  "country_code_2": {
+   "en": "SI"
+  }
+ },
+ "en:south-africa": {
+  "name": {
+   "en": "South Africa",
+   "de": "Südafrika"
+  },
+  "country_code_2": {
+   "en": "ZA"
+  }
+ },
+ "en:spain": {
+  "name": {
+   "en": "Spain",
+   "de": "Spanien"
+  },
+  "country_code_2": {
+   "en": "ES"
+  }
+ },
+ "en:sweden": {
+  "name": {
+   "en": "Sweden",
+   "de": "Schweden"
+  },
+  "country_code_2": {
+   "en": "SE"
+  }
+ },
+ "en:switzerland": {
+  "name": {
+   "en": "Switzerland",
+   "de": "Schweiz"
+  },
+  "country_code_2": {
+   "en": "CH"
+  }
+ },
+ "en:syria": {
+  "name": {
+   "en": "Syria",
+   "de": "Syrien"
+  },
+  "country_code_2": {
+   "en": "SY"
+  }
+ },
+ "en:thailand": {
+  "name": {
+   "en": "Thailand",
+   "de": "Thailand"
+  },
+  "country_code_2": {
+   "en": "TH"
+  }
+ },
+ "en:togo": {
+  "name": {
+   "en": "Togo",
+   "de": "Togo"
+  },
+  "country_code_2": {
+   "en": "TG"
+  }
+ },
+ "en:tunisia": {
+  "name": {
+   "en": "Tunisia",
+   "de": "Tunesien"
+  },
+  "country_code_2": {
+   "en": "TN"
+  }
+ },
+ "en:turkey": {
+  "name": {
+   "en": "Turkey",
+   "de": "Türkei"
+  },
+  "country_code_2": {
+   "en": "TR"
+  }
+ },
+ "en:ukraine": {
+  "name": {
+   "en": "Ukraine",
+   "de": "Ukraine"
+  },
+  "country_code_2": {
+   "en": "UA"
+  }
+ },
+ "en:united-arab-emirates": {
+  "name": {
+   "en": "United Arab Emirates",
+   "de": "Vereinigte Arabische Emirate"
+  },
+  "country_code_2": {
+   "en": "AE"
+  }
+ },
+ "en:united-kingdom": {
+  "name": {
+   "en": "United Kingdom",
+   "de": "Vereinigtes Königreich"
+  },
+  "country_code_2": {
+   "en": "UK"
+  }
+ },
+ "en:united-states": {
+  "name": {
+   "en": "United States",
+   "de": "Vereinigte Staaten von Amerika"
+  },
+  "country_code_2": {
+   "en": "US"
+  }
+ },
+ "en:uruguay": {
+  "name": {
+   "en": "Uruguay",
+   "de": "Uruguay"
+  },
+  "country_code_2": {
+   "en": "UY"
+  }
+ },
+ "en:vanuatu": {
+  "name": {
+   "en": "Vanuatu",
+   "de": "Vanuatu"
+  },
+  "country_code_2": {
+   "en": "VU"
+  }
+ },
+ "en:wallis-and-futuna": {
+  "name": {
+   "en": "Wallis and Futuna",
+   "de": "Wallis und Futuna"
+  },
+  "country_code_2": {
+   "en": "WF"
+  }
+ },
+ "en:world": {
+  "name": {
+   "en": "World",
+   "de": "Welt"
+  },
+  "country_code_2": {
+   "en": "world"
+  }
+ }
+}

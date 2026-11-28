@@ -1,0 +1,23 @@
+[project]
+name = "foodfiles"
+version = "1.0.0"
+description = "Builds Kostlog's per-country food files from Open Food Facts' export"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = ["duckdb>=1.3"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["foodfiles"]
+
+[tool.setuptools.package-data]
+foodfiles = ["schema.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

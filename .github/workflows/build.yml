@@ -1,0 +1,66 @@
+# Builds every country's file from Open Food Facts' export and publishes them as a release, data-<date>.
+# Runs on the 2nd of each month and on a manual run; it takes no input from anyone but this repo.
+name: Build the food files
+
+on:
+  schedule:
+    - cron: "0 4 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+env:
+  EXPORT_URL: https://huggingface.co/datasets/openfoodfacts/product-database/resolve/main/food.parquet
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install and test
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -e '.[test]'
+          .venv/bin/python -m pytest
+
+      - name: Download the export
+        run: curl -fsSL --retry 5 -o "$RUNNER_TEMP/food.parquet" "$EXPORT_URL"
+
+      - name: Build every country
+        run: |
+          tag="data-$(date -u +%F)"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          .venv/bin/python -m foodfiles.build \
+            --export "$RUNNER_TEMP/food.parquet" \
+            --out out \
+            --base-url "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A second run on the same day replaces that day's release.
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" out/*.sqlite out/index.json \
+            --title "$TAG" --notes-file out/RELEASE.md --latest
+
+      - name: Keep the newest three releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 1000 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("data-"))] | sort_by(.createdAt) | reverse | .[3:] | .[].tagName' |
+          while read -r old; do
+            gh release delete "$old" --yes --cleanup-tag
+          done
