@@ -5,6 +5,7 @@
 
 import argparse
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -26,13 +27,17 @@ def parse(argv):
     return parser.parse_args(argv)
 
 
+def count_countries(n):
+    return f"{n} {'country' if n == 1 else 'countries'}"
+
+
 def release_notes(built_at, index):
     countries = index["countries"]
     products = sum(c["products"] for c in countries.values())
     return f"""# Kostlog food data, {built_at}
 
 One SQLite file per country (format 1) and `index.json`, built from Open Food Facts' export of {built_at}:
-{len(countries)} countries, {products:,} products in all (a product sold in several countries is in each of their files).
+{count_countries(len(countries))}, {products:,} products in all (a product sold in several countries is in each of their files).
 
 The data is from [Open Food Facts](https://world.openfoodfacts.org) and is under the
 [Open Database License 1.0 (ODbL 1.0)](https://opendatacommons.org/licenses/odbl/1-0/), © Open Food Facts contributors.
@@ -48,6 +53,9 @@ def main(argv=None):
     tags = None
     if args.countries:
         wanted = {code.strip().lower() for code in args.countries.split(",")}
+        unknown = wanted - {c["code"] for c in countries.values()}
+        if unknown:
+            sys.exit(f"--countries: no country in the taxonomy has the code {', '.join(sorted(unknown))}")
         countries = {tag: c for tag, c in countries.items() if c["code"] in wanted}
         tags = list(countries)
     built_at = export_date(args.export)
@@ -69,9 +77,9 @@ def main(argv=None):
             "md5": stats["md5"],
         }
         print(f"{code}: {stats['products']:,} products, {stats['bytes']:,} bytes", flush=True)
-    (args.out / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n")
-    (args.out / "RELEASE.md").write_text(release_notes(built_at, index))
-    print(f"{len(index['countries'])} countries, export of {built_at}, {time.monotonic() - started:.0f} s", flush=True)
+    (args.out / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (args.out / "RELEASE.md").write_text(release_notes(built_at, index), encoding="utf-8")
+    print(f"{count_countries(len(index['countries']))}, export of {built_at}, {time.monotonic() - started:.0f} s", flush=True)
 
 
 if __name__ == "__main__":

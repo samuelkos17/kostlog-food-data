@@ -106,3 +106,18 @@ def test_a_trailing_slash_on_the_base_url_is_not_doubled(tmp_path):
     main(["--export", SLICE, "--out", str(tmp_path), "--base-url", BASE + "/", "--taxonomy", TAXONOMY, "--countries", "at"])
     index = json.loads((tmp_path / "index.json").read_text())
     assert index["countries"]["at"]["file"] == f"{BASE}/at.sqlite"
+
+
+def test_an_unknown_code_in_countries_stops_the_build(tmp_path):
+    with pytest.raises(SystemExit) as stop:
+        build(tmp_path, "--countries", "de,xx")
+    assert stop.value.code not in (0, None)
+    assert "xx" in str(stop.value.code)
+    assert not (tmp_path / "index.json").exists()
+
+
+def test_the_release_notes_of_one_country_say_country(tmp_path):
+    build(tmp_path, "--countries", "at")
+    notes = (tmp_path / "RELEASE.md").read_text()
+    assert "1 country," in notes
+    assert "1 countries" not in notes

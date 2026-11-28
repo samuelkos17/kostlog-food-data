@@ -23,6 +23,9 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The write token stays out of .git/config; only the two gh steps get it, through GH_TOKEN.
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -59,8 +62,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release list --limit 1000 --json tagName,createdAt \
-            --jq '[.[] | select(.tagName | startswith("data-"))] | sort_by(.createdAt) | reverse | .[3:] | .[].tagName' |
+          # By the tag (data-YYYY-MM-DD sorts by date as text), not createdAt: GitHub dates a release by its
+          # tag's commit, and with no commit between runs every release would tie.
+          gh release list --limit 1000 --json tagName \
+            --jq '[.[] | select(.tagName | startswith("data-"))] | sort_by(.tagName) | reverse | .[3:] | .[].tagName' |
           while read -r old; do
             gh release delete "$old" --yes --cleanup-tag
           done
