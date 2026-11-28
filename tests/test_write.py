@@ -1,9 +1,10 @@
+import gzip
 import hashlib
 import sqlite3
 
 import pytest
 
-from foodfiles.write import write_country
+from foodfiles.write import install, write_country
 
 
 def row(barcode, name, scans, **changes):
@@ -37,11 +38,18 @@ ROWS = [
 ]
 
 
+def installed(path):
+    """The file as the phone leaves it: inflated, its index built."""
+    db = path.with_name(path.name.removesuffix(".gz") + ".installed")
+    install(path, db)
+    return sqlite3.connect(db)
+
+
 @pytest.fixture
 def written(tmp_path):
-    path = tmp_path / "de.sqlite"
+    path = tmp_path / "de.sqlite.gz"
     stats = write_country(path, "de", "2026-11-28", ROWS)
-    con = sqlite3.connect(path)
+    con = installed(path)
     yield path, stats, con
     con.close()
 
@@ -76,9 +84,9 @@ def test_id_is_the_rank_most_scanned_then_shorter_name_then_barcode(written):
         (5, "Apfel"),
     ]
     # Same scans, same length: the barcode decides.
-    path = written[0].with_name("tie.sqlite")
+    path = written[0].with_name("tie.sqlite.gz")
     write_country(path, "de", "2026-11-28", [row("40000009", "Kakao", 1), row("40000008", "Kakao", 1)])
-    tie = sqlite3.connect(path)
+    tie = installed(path)
     assert tie.execute("SELECT barcode FROM products ORDER BY id").fetchall() == [("40000008",), ("40000009",)]
     tie.close()
 
@@ -91,9 +99,9 @@ def test_a_row_holds_every_field(written):
 
 
 def test_limit_keeps_the_most_scanned(tmp_path):
-    path = tmp_path / "de.sqlite"
+    path = tmp_path / "de.sqlite.gz"
     stats = write_country(path, "de", "2026-11-28", ROWS, limit=3)
-    con = sqlite3.connect(path)
+    con = installed(path)
     assert [b for (b,) in con.execute("SELECT barcode FROM products ORDER BY id")] == ["40000002", "40000001", "40000004"]
     assert con.execute("SELECT value FROM meta WHERE key = 'products'").fetchone() == ("3",)
     assert stats["products"] == 3
@@ -131,22 +139,45 @@ def test_the_index_holds_the_brand_and_the_names_by_column(written):
     assert match(con, '{name_en brand} : "whole"') == ["Vollmilch"]
 
 
+def test_the_file_travels_gzipped_and_the_phone_builds_its_index(tmp_path):
+    # The smallest download: the phone inflates it and builds products_fts with 'rebuild'.
+    path = tmp_path / "de.sqlite.gz"
+    write_country(path, "de", "2026-11-28", ROWS)
+    assert [p.name for p in tmp_path.iterdir()] == ["de.sqlite.gz"]
+    unpacked = tmp_path / "unpacked.sqlite"
+    unpacked.write_bytes(gzip.decompress(path.read_bytes()))
+    con = sqlite3.connect(unpacked)
+    assert con.execute("SELECT count(*) FROM products").fetchone() == (5,)
+    assert match(con, '{name brand} : "jog"') == []
+    con.execute("INSERT INTO products_fts(products_fts) VALUES('rebuild')")
+    assert match(con, '{name brand} : "jog"') == ["Erdbeerjoghurt"]
+    con.close()
+
+
+def test_the_same_rows_give_the_same_bytes(tmp_path):
+    # No time in the gzip header, so a build that changed nothing keeps its MD5.
+    first, second = tmp_path / "a.sqlite.gz", tmp_path / "b.sqlite.gz"
+    write_country(first, "de", "2026-11-28", ROWS)
+    write_country(second, "de", "2026-11-28", ROWS)
+    assert first.read_bytes() == second.read_bytes()
+
+
 def test_returns_the_count_the_sizes_and_the_files_md5(written):
     path, stats, _ = written
     data = path.read_bytes()
     assert stats == {
         "products": 5,
         "bytes": len(data),
-        "installedBytes": len(data),
+        "installedBytes": path.with_name("de.sqlite.installed").stat().st_size,
         "md5": hashlib.md5(data).hexdigest(),
     }
 
 
 def test_writes_over_an_older_file(tmp_path):
-    path = tmp_path / "de.sqlite"
+    path = tmp_path / "de.sqlite.gz"
     write_country(path, "de", "2026-11-01", ROWS)
     write_country(path, "de", "2026-11-28", ROWS[:2])
-    con = sqlite3.connect(path)
+    con = installed(path)
     assert con.execute("SELECT count(*) FROM products").fetchone() == (2,)
     assert con.execute("SELECT value FROM meta WHERE key = 'built_at'").fetchone() == ("2026-11-28",)
     con.close()

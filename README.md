@@ -8,19 +8,19 @@ reads before a download. This repo holds only the build script; the files are pu
 
 Each release (`data-YYYY-MM-DD`) holds:
 
-- `<cc>.sqlite`, one per country (`de.sqlite`, `at.sqlite`, …; ISO 3166-1 alpha-2, lower case), for
-  every country that has at least one usable product. A product is usable when it has a barcode of 8
+- `<cc>.sqlite.gz`, a gzipped SQLite file per country (`de.sqlite.gz`, `at.sqlite.gz`, …; ISO 3166-1
+  alpha-2, lower case), for every country that has at least one usable product. A product is usable when it has a barcode of 8
   to 14 digits, a name, and kcal, protein, carbs and fat per 100 g or 100 ml. A product tagged with
   several countries is in each of their files. A file holds at most 300,000 products, the most
   scanned first.
 - `index.json`: the format, the export's date and, per country, its English and German names, its
-  product count, its file's address, size (`bytes` as downloaded, `installedBytes` on the phone) and
-  MD5:
+  product count, its file's address, size (`bytes` as downloaded, `installedBytes` once installed on
+  the phone) and the MD5 of the file as downloaded:
 
   ```json
   { "format": 1, "builtAt": "2026-11-28",
     "countries": { "de": { "nameEn": "Germany", "nameDe": "Deutschland", "products": 257000,
-      "file": "https://github.com/samuelkos17/kostlog-food-data/releases/download/data-2026-12-02/de.sqlite",
+      "file": "https://github.com/samuelkos17/kostlog-food-data/releases/download/data-2026-12-02/de.sqlite.gz",
       "bytes": 0, "installedBytes": 0, "md5": "…" } } }
   ```
 
@@ -40,7 +40,10 @@ Each release (`data-YYYY-MM-DD`) holds:
   (in g or ml, or null) and `scans` (Open Food Facts' count of unique scans, 0 when unknown).
 - `products_fts`: an FTS5 index over `name`, `name_en`, `name_de` and `brand`, with the trigram
   tokenizer and `remove_diacritics 1`, so a search finds any part of a name, whatever its capitals
-  and accents. It needs SQLite 3.45 or later.
+  and accents. It needs SQLite 3.45 or later. The file travels with this index empty, which makes it
+  the smallest download: the phone inflates the file and builds the index with
+  `INSERT INTO products_fts(products_fts) VALUES('rebuild')` (`install` in
+  [`foodfiles/write.py`](foodfiles/write.py) does the same).
 
 A name sent in capitals ("HAFERFLOCKEN") is stored title-cased ("Haferflocken"). Names and brands are
 stored as they show: without invisible characters (zero-width spaces, soft hyphens, direction marks,

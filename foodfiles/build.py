@@ -36,7 +36,7 @@ def release_notes(built_at, index):
     products = sum(c["products"] for c in countries.values())
     return f"""# Kostlog food data, {built_at}
 
-One SQLite file per country (format 1) and `index.json`, built from Open Food Facts' export of {built_at}:
+One gzipped SQLite file per country (format 1) and `index.json`, built from Open Food Facts' export of {built_at}:
 {count_countries(len(countries))}, {products:,} products in all (a product sold in several countries is in each of their files).
 
 The data is from [Open Food Facts](https://world.openfoodfacts.org) and is under the
@@ -66,12 +66,12 @@ def main(argv=None):
     base = args.base_url.rstrip("/")
     index = {"format": 1, "builtAt": built_at, "countries": {}}
     for code in sorted(by_country):
-        stats = write_country(args.out / f"{code}.sqlite", code, built_at, by_country[code], args.limit)
+        stats = write_country(args.out / f"{code}.sqlite.gz", code, built_at, by_country[code], args.limit)
         index["countries"][code] = {
             "nameEn": names[code]["nameEn"],
             "nameDe": names[code]["nameDe"],
             "products": stats["products"],
-            "file": f"{base}/{code}.sqlite",
+            "file": f"{base}/{code}.sqlite.gz",
             "bytes": stats["bytes"],
             "installedBytes": stats["installedBytes"],
             "md5": stats["md5"],

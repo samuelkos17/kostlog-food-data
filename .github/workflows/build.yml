@@ -55,7 +55,7 @@ jobs:
         run: |
           # A second run on the same day replaces that day's release.
           gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$TAG" out/*.sqlite out/index.json \
+          gh release create "$TAG" out/*.sqlite.gz out/index.json \
             --title "$TAG" --notes-file out/RELEASE.md --latest
 
       - name: Keep the newest three releases
