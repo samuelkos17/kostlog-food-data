@@ -39,8 +39,9 @@ def _text(v):
 
 # Characters that show nothing and break the substring search ("Sliced \u200bBrioche" isn't found by "sliced
 # brioche"): control characters that aren't spaces, the soft hyphen, the zero-width space, the left-to-right and
-# right-to-left marks, the word joiner and the byte order mark. Zero-width joiners stay: some scripts spell with them.
-INVISIBLE = re.compile("[\x00-\x08\x0e-\x1b\x7f-\x84\x86-\x9f\u00ad\u200b\u200e\u200f\u2060\ufeff]")
+# right-to-left marks, the direction embeddings and overrides (U+202A to U+202E), the word joiner, the direction
+# isolates (U+2066 to U+2069) and the byte order mark. Zero-width joiners stay: some scripts spell with them.
+INVISIBLE = re.compile("[\x00-\x08\x0e-\x1b\x7f-\x84\x86-\x9f\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]")
 SPACES = re.compile(r"\s+")
 
 

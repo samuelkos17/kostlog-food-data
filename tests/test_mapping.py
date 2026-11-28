@@ -274,6 +274,8 @@ def test_a_missing_scan_count_is_zero():
         ("Muller Napã\x93j", "Muller Napãj"),  # 42177814
         ("﻿Hafer⁠flocken ", "Haferflocken"),
         ("می‌خواهم", "می‌خواهم"),  # a zero-width non-joiner is part of the spelling
+        ("\u202aApfel\u202c\u202bsaft\u202d\u202e", "Apfelsaft"),  # the embeddings and overrides, U+202A to U+202E
+        ("Saft \u2066Bio\u2069 \u2067Mango\u2068", "Saft Bio Mango"),  # the isolates, U+2066 to U+2069
     ],
 )
 def test_names_lose_invisible_characters_and_doubled_spaces(sent, stored):
