@@ -62,11 +62,14 @@ def barcodes(rows):
 
 # --- one barcode twice ---
 
-def test_a_complete_row_beats_an_incomplete_one_whatever_the_scans(stage):
+def test_a_complete_row_beats_an_incomplete_one_whatever_the_scans(tmp_path):
     complete = row("4000000000017", "Vollmilch", scans=1)
     incomplete = row("4000000000017", "Vollmilch", scans=900, complete=False)
-    out = staged(stage, (incomplete, DE), (complete, DE))
-    assert out["de"] == ([complete], [])
+    for order in ([(incomplete, DE), (complete, DE)], [(complete, DE), (incomplete, DE)]):
+        s = Stage(tmp_path / "stage.sqlite")
+        out = staged(s, *order)
+        s.close()
+        assert out["de"] == ([complete], [])
 
 
 def test_of_two_complete_rows_the_more_scanned_stays_with_its_own_tags(tmp_path):

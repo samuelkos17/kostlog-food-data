@@ -1,6 +1,6 @@
 """The command: every country's file, index-v2.json and RELEASE.md, from Open Food Facts' JSONL dump.
 
-    curl -fsSL https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz | gzip -dc \\
+    set -o pipefail; curl -fsSL https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz | gzip -dc \\
       | python -I -m foodfiles.build --dump - --out <dir> --base-url <URL> [--countries de,at]
 
 The whole stream is read into a staging file under --out before anything else is written, so a dump that

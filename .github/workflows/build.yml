@@ -48,7 +48,7 @@ jobs:
           # empty out each time.
           for attempt in 1 2 3; do
             rm -rf out
-            if curl -fsSL "$DUMP_URL" | gzip -dc | .venv/bin/python -I -m foodfiles.build --dump - \
+            if curl -fsSL --speed-limit 1024 --speed-time 300 "$DUMP_URL" | gzip -dc | .venv/bin/python -I -m foodfiles.build --dump - \
                 --out out --base-url "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag"; then
               exit 0
             fi

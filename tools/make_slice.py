@@ -1,7 +1,7 @@
 """Cut tests/fixtures/slice.jsonl from Open Food Facts' JSONL dump, read on stdin, and the part of the countries
 taxonomy it needs.
 
-    curl -fsSL https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz | gzip -dc \\
+    set -o pipefail; curl -fsSL https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz | gzip -dc \\
       | .venv/bin/python -I tools/make_slice.py --keep export/dump-fields.jsonl.gz
     gzip -dc export/dump-fields.jsonl.gz | .venv/bin/python -I tools/make_slice.py
 

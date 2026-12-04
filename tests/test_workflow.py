@@ -28,7 +28,19 @@ def test_the_build_step_sets_pipefail_before_its_pipe():
 
 
 def test_the_dump_is_piped_from_curl_through_gzip_into_the_build():
-    assert re.search(r'curl -fsSL "\$DUMP_URL" \| gzip -dc \| \.venv/bin/python -I -m foodfiles\.build --dump - ', BUILD)
+    assert re.search(r'curl -fsSL --speed-limit 1024 --speed-time 300 "\$DUMP_URL" \| gzip -dc \| \.venv/bin/python -I -m foodfiles\.build --dump - ', BUILD)
+
+
+def test_a_stalled_stream_fails_its_attempt():
+    # Under 1 KB/s for 5 minutes ends curl, so the attempt fails and the next one runs.
+    curl = next(line for line in BUILD.splitlines() if "curl " in line and not line.strip().startswith("#"))
+    assert "--speed-limit 1024" in curl
+    assert "--speed-time 300" in curl
+
+
+def test_no_step_runs_after_a_failed_one():
+    # The publish steps run only after a successful build: out/ of a failed one is never published.
+    assert not re.search(r"^\s*(if|continue-on-error):", WORKFLOW, re.M)
 
 
 def test_no_curl_retries():
