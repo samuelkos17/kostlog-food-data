@@ -26,6 +26,15 @@
    "en": "AD"
   }
  },
+ "en:armenia": {
+  "name": {
+   "en": "Armenia",
+   "de": "Armenien"
+  },
+  "country_code_2": {
+   "en": "AM"
+  }
+ },
  "en:australia": {
   "name": {
    "en": "Australia",
@@ -44,6 +53,15 @@
    "en": "AT"
   }
  },
+ "en:azerbaijan": {
+  "name": {
+   "en": "Azerbaijan",
+   "de": "Aserbaidschan"
+  },
+  "country_code_2": {
+   "en": "AZ"
+  }
+ },
  "en:belarus": {
   "name": {
    "en": "Belarus",
@@ -60,15 +78,6 @@
   },
   "country_code_2": {
    "en": "BE"
-  }
- },
- "en:benin": {
-  "name": {
-   "en": "Benin",
-   "de": "Benin"
-  },
-  "country_code_2": {
-   "en": "BJ"
   }
  },
  "en:bolivia": {
@@ -107,15 +116,6 @@
    "en": "BG"
   }
  },
- "en:burundi": {
-  "name": {
-   "en": "Burundi",
-   "de": "Burundi"
-  },
-  "country_code_2": {
-   "en": "BI"
-  }
- },
  "en:cameroon": {
   "name": {
    "en": "Cameroon",
@@ -134,49 +134,13 @@
    "en": "CA"
   }
  },
- "en:central-african-republic": {
+ "en:chile": {
   "name": {
-   "en": "Central African Republic",
-   "de": "Zentralafrikanische Republik"
+   "en": "Chile",
+   "de": "Chile"
   },
   "country_code_2": {
-   "en": "CF"
-  }
- },
- "en:chad": {
-  "name": {
-   "en": "Chad",
-   "de": "Tschad"
-  },
-  "country_code_2": {
-   "en": "TD"
-  }
- },
- "en:china": {
-  "name": {
-   "en": "China",
-   "de": "China"
-  },
-  "country_code_2": {
-   "en": "CN"
-  }
- },
- "en:colombia": {
-  "name": {
-   "en": "Colombia",
-   "de": "Kolumbien"
-  },
-  "country_code_2": {
-   "en": "CO"
-  }
- },
- "en:comoros": {
-  "name": {
-   "en": "Comoros",
-   "de": "Komoren"
-  },
-  "country_code_2": {
-   "en": "KM"
+   "en": "CL"
   }
  },
  "en:cote-d-ivoire": {
@@ -233,22 +197,13 @@
    "en": "DK"
   }
  },
- "en:djibouti": {
+ "en:egypt": {
   "name": {
-   "en": "Djibouti",
-   "de": "Dschibuti"
+   "en": "Egypt",
+   "de": "Ägypten"
   },
   "country_code_2": {
-   "en": "DJ"
-  }
- },
- "en:equatorial-guinea": {
-  "name": {
-   "en": "Equatorial Guinea",
-   "de": "Äquatorialguinea"
-  },
-  "country_code_2": {
-   "en": "GQ"
+   "en": "EG"
   }
  },
  "en:estonia": {
@@ -278,15 +233,6 @@
    "en": "FR"
   }
  },
- "en:french-guiana": {
-  "name": {
-   "en": "French Guiana",
-   "de": "Französisch-Guayana"
-  },
-  "country_code_2": {
-   "en": "GF"
-  }
- },
  "en:french-polynesia": {
   "name": {
    "en": "French Polynesia",
@@ -294,24 +240,6 @@
   },
   "country_code_2": {
    "en": "PF"
-  }
- },
- "en:french-southern-and-antarctic-lands": {
-  "name": {
-   "en": "French Southern and Antarctic Lands",
-   "de": "Französische Süd- und Antarktisgebiete"
-  },
-  "country_code_2": {
-   "en": "TF"
-  }
- },
- "en:gabon": {
-  "name": {
-   "en": "Gabon",
-   "de": "Gabun"
-  },
-  "country_code_2": {
-   "en": "GA"
   }
  },
  "en:georgia": {
@@ -368,24 +296,6 @@
    "en": "GG"
   }
  },
- "en:guinea": {
-  "name": {
-   "en": "Guinea",
-   "de": "Guinea"
-  },
-  "country_code_2": {
-   "en": "GN"
-  }
- },
- "en:haiti": {
-  "name": {
-   "en": "Haiti",
-   "de": "Haiti"
-  },
-  "country_code_2": {
-   "en": "HT"
-  }
- },
  "en:hungary": {
   "name": {
    "en": "Hungary",
@@ -411,6 +321,15 @@
   },
   "country_code_2": {
    "en": "IN"
+  }
+ },
+ "en:indonesia": {
+  "name": {
+   "en": "Indonesia",
+   "de": "Indonesien"
+  },
+  "country_code_2": {
+   "en": "ID"
   }
  },
  "en:iraq": {
@@ -485,6 +404,15 @@
    "en": "LB"
   }
  },
+ "en:libya": {
+  "name": {
+   "en": "Libya",
+   "de": "Libyen"
+  },
+  "country_code_2": {
+   "en": "LY"
+  }
+ },
  "en:liechtenstein": {
   "name": {
    "en": "Liechtenstein",
@@ -521,6 +449,15 @@
    "en": "MG"
   }
  },
+ "en:mali": {
+  "name": {
+   "en": "Mali",
+   "de": "Mali"
+  },
+  "country_code_2": {
+   "en": "ML"
+  }
+ },
  "en:malta": {
   "name": {
    "en": "Malta",
@@ -555,15 +492,6 @@
   },
   "country_code_2": {
    "en": "MU"
-  }
- },
- "en:mayotte": {
-  "name": {
-   "en": "Mayotte",
-   "de": "Mayotte"
-  },
-  "country_code_2": {
-   "en": "YT"
   }
  },
  "en:mexico": {
@@ -656,15 +584,6 @@
    "en": "PK"
   }
  },
- "en:philippines": {
-  "name": {
-   "en": "Philippines",
-   "de": "Philippinen"
-  },
-  "country_code_2": {
-   "en": "PH"
-  }
- },
  "en:poland": {
   "name": {
    "en": "Poland",
@@ -681,15 +600,6 @@
   },
   "country_code_2": {
    "en": "PT"
-  }
- },
- "en:republic-of-the-congo": {
-  "name": {
-   "en": "Republic of the Congo",
-   "de": "Republik Kongo"
-  },
-  "country_code_2": {
-   "en": "CG"
   }
  },
  "en:reunion": {
@@ -719,42 +629,6 @@
    "en": "RU"
   }
  },
- "en:rwanda": {
-  "name": {
-   "en": "Rwanda",
-   "de": "Ruanda"
-  },
-  "country_code_2": {
-   "en": "RW"
-  }
- },
- "en:saint-barthelemy": {
-  "name": {
-   "en": "Saint-Barthélemy",
-   "de": "Saint-Barthélemy"
-  },
-  "country_code_2": {
-   "en": "BL"
-  }
- },
- "en:saint-martin": {
-  "name": {
-   "en": "Saint Martin",
-   "de": "Saint-Martin"
-  },
-  "country_code_2": {
-   "en": "MF"
-  }
- },
- "en:saint-pierre-and-miquelon": {
-  "name": {
-   "en": "Saint Pierre and Miquelon",
-   "de": "Saint-Pierre und Miquelon"
-  },
-  "country_code_2": {
-   "en": "PM"
-  }
- },
  "en:saudi-arabia": {
   "name": {
    "en": "Saudi Arabia",
@@ -780,15 +654,6 @@
   },
   "country_code_2": {
    "en": "RS"
-  }
- },
- "en:seychelles": {
-  "name": {
-   "en": "Seychelles",
-   "de": "Seychellen"
-  },
-  "country_code_2": {
-   "en": "SC"
   }
  },
  "en:singapore": {
@@ -854,15 +719,6 @@
    "en": "CH"
   }
  },
- "en:syria": {
-  "name": {
-   "en": "Syria",
-   "de": "Syrien"
-  },
-  "country_code_2": {
-   "en": "SY"
-  }
- },
  "en:thailand": {
   "name": {
    "en": "Thailand",
@@ -870,15 +726,6 @@
   },
   "country_code_2": {
    "en": "TH"
-  }
- },
- "en:togo": {
-  "name": {
-   "en": "Togo",
-   "de": "Togo"
-  },
-  "country_code_2": {
-   "en": "TG"
   }
  },
  "en:tunisia": {
@@ -935,31 +782,13 @@
    "en": "US"
   }
  },
- "en:uruguay": {
+ "en:uzbekistan": {
   "name": {
-   "en": "Uruguay",
-   "de": "Uruguay"
+   "en": "Uzbekistan",
+   "de": "Usbekistan"
   },
   "country_code_2": {
-   "en": "UY"
-  }
- },
- "en:vanuatu": {
-  "name": {
-   "en": "Vanuatu",
-   "de": "Vanuatu"
-  },
-  "country_code_2": {
-   "en": "VU"
-  }
- },
- "en:wallis-and-futuna": {
-  "name": {
-   "en": "Wallis and Futuna",
-   "de": "Wallis und Futuna"
-  },
-  "country_code_2": {
-   "en": "WF"
+   "en": "UZ"
   }
  },
  "en:world": {
