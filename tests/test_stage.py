@@ -163,6 +163,14 @@ def test_a_row_tagged_germany_with_a_german_prefix_is_in_germany_once(stage):
     assert staged(stage, (r, DE)) == {"de": ([r], [])}
 
 
+def test_a_complete_row_whose_prefix_country_the_taxonomy_lacks_follows_its_tags_alone(stage):
+    # 880 is South Korea's prefix; the fixture taxonomy has no Korea, so the build couldn't name its file.
+    r = row("8800000000017")
+    assert staged(stage, (r, FR)) == {"fr": ([r], [])}
+    assert stage.countries() == ["fr"]
+    assert stage.rows("kr") == ([], [])
+
+
 # --- countries ---
 
 def test_a_country_with_only_incomplete_rows_has_no_file_and_one_with_a_complete_row_has(stage):
@@ -226,6 +234,7 @@ def test_the_slice_germany_has_the_pommersche_the_prefixed_products_and_the_wagn
     [salmon] = [r for r in fr if r["barcode"] == "3033610080541"]  # the code the dump holds twice
     assert (salmon["name"], salmon["scans"]) == ("Saumon fumé sauvage du pacifique", 32)
     assert "de" in stage.countries() and "fr" in stage.countries()
+    assert set(stage.countries()) <= {c["code"] for c in COUNTRIES.values()}
 
 
 def test_a_name_with_a_lone_surrogate_is_staged_as_it_came(stage):

@@ -72,12 +72,14 @@ class Stage:
     def place(self, countries):
         """After the last `add`: each row to every country one of its tags names (`countries` maps a tag to
         its country, as `countries_by_tag` gives it), and a complete row with a 13-digit barcode also to the
-        country of its GS1 prefix, tagged for it or not. An incomplete row goes by its tags alone."""
+        country of its GS1 prefix, tagged for it or not, if `countries` holds that country (the build names
+        each file from it). An incomplete row goes by its tags alone."""
+        known = {c["code"] for c in countries.values()}
 
         def placements():
             for barcode, incomplete, tags in self.con.execute("SELECT barcode, incomplete, tags FROM rows"):
                 codes = {countries[t]["code"] for t in json.loads(tags) if t in countries}
-                if not incomplete and (own := country_of(barcode)):
+                if not incomplete and (own := country_of(barcode)) in known:
                     codes.add(own)
                 for code in codes:
                     yield code, barcode, 0 if incomplete else 1
