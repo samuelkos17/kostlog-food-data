@@ -86,7 +86,7 @@ def usable_by_country(products, countries):
     best = {}
     for p in products:
         row = map_product(p)
-        if row is None:
+        if row is None or not row["complete"]:
             continue
         current = best.get(row["barcode"])
         if current is None or _order(row) < _order(current[0]):

@@ -1,9 +1,13 @@
 # A port of the app's mapping tests: src/food-data/off-client.test.ts (mapOffProduct, mapOffPackSize and
 # the mapping cases of its lookup and search tests) and src/food-data/names.test.ts. The file's row holds
 # the product's own name plus its English and German names where they differ, so `nameEn`/`nameDe`
-# become `name`/`name_en`/`name_de`; and a product needs carbs and fat as well (spec §7.2).
+# become `name`/`name_en`/`name_de`; and a product without all four of kcal, protein, carbs and fat is a row
+# marked incomplete, where the app dropped one without kcal or protein and made missing carbs and fat 0.
+from pathlib import Path
+
 import pytest
 
+from foodfiles.dump import read_products
 from foodfiles.mapping import map_pack_size, map_product, title_case_if_shouting
 
 PRODUCT = {
@@ -71,6 +75,7 @@ def test_maps_per_100_values_brand_names_serving_and_scans():
         "serving_amount": 150,
         "pack_size": None,
         "scans": 12,
+        "complete": True,
     }
 
 
@@ -83,18 +88,21 @@ def test_uses_100ml_when_product_quantity_unit_is_ml():
     assert map_product(product(product_quantity_unit="ml"))["basis"] == "100ml"
 
 
-def test_no_row_without_energy_kcal_100g():
-    assert map_product(product(nutriments=without("energy-kcal_100g"))) is None
+def test_without_energy_kcal_100g_the_row_is_incomplete():
+    row = map_product(product(nutriments=without("energy-kcal_100g")))
+    assert (row["complete"], row["kcal"], row["protein"], row["carbs"], row["fat"]) == (False, None, 11, 4, 0.2)
 
 
-def test_no_row_without_proteins_100g():
-    assert map_product(product(nutriments=without("proteins_100g"))) is None
+def test_without_proteins_100g_the_row_is_incomplete():
+    row = map_product(product(nutriments=without("proteins_100g")))
+    assert (row["complete"], row["kcal"], row["protein"], row["carbs"], row["fat"]) == (False, 63, None, 4, 0.2)
 
 
-def test_no_row_when_kcal_is_not_a_finite_number():
+def test_kcal_that_is_not_a_finite_number_counts_as_missing():
     for bad in ["n/a", "Infinity", "NaN", float("inf"), float("nan")]:
         nutriments = {**PRODUCT["nutriments"], "energy-kcal_100g": bad}
-        assert map_product(product(nutriments=nutriments)) is None
+        row = map_product(product(nutriments=nutriments))
+        assert (row["complete"], row["kcal"]) == (False, None)
 
 
 def test_no_row_when_there_is_no_usable_name():
@@ -113,11 +121,14 @@ def test_without_localised_names_the_row_has_only_its_own_name():
     assert row["name_de"] is None
 
 
-def test_no_row_without_carbs_or_without_fat():
-    # The one difference from the app's mapping, which made missing carbs and fat 0 (spec §7.2).
-    assert map_product(product(nutriments=without("carbohydrates_100g"))) is None
-    assert map_product(product(nutriments=without("fat_100g"))) is None
-    assert map_product(product(nutriments={**PRODUCT["nutriments"], "fat_100g": "x"})) is None
+def test_without_carbs_or_without_fat_the_row_is_incomplete_with_none_not_0():
+    # A difference from the app's mapping, which made missing carbs and fat 0 (spec §7.2).
+    no_carbs = map_product(product(nutriments=without("carbohydrates_100g")))
+    assert (no_carbs["complete"], no_carbs["carbs"], no_carbs["fat"]) == (False, None, 0.2)
+    no_fat = map_product(product(nutriments=without("fat_100g")))
+    assert (no_fat["complete"], no_fat["carbs"], no_fat["fat"]) == (False, 4, None)
+    text_fat = map_product(product(nutriments={**PRODUCT["nutriments"], "fat_100g": "x"}))
+    assert (text_fat["complete"], text_fat["fat"]) == (False, None)
 
 
 def test_maps_missing_fiber_sugars_and_salt_to_none():
@@ -216,8 +227,9 @@ def test_keeps_codes_of_8_to_14_digits():
     assert map_product(product(code=" 12345678901234 "))["barcode"] == "12345678901234"
 
 
-def test_no_row_when_the_product_has_no_kcal():
-    assert map_product(product(nutriments={"proteins_100g": 11})) is None
+def test_a_product_with_protein_alone_is_an_incomplete_row():
+    row = map_product(product(nutriments={"proteins_100g": 11}))
+    assert (row["complete"], row["kcal"], row["protein"], row["carbs"], row["fat"]) == (False, None, 11, None, None)
 
 
 def test_keeps_the_localised_names_beside_the_own_name():
@@ -294,3 +306,60 @@ def test_a_name_of_only_invisible_characters_is_no_name():
 def test_a_name_equal_to_name_once_cleaned_is_empty():
     row = map_product(product(product_name="Skyr Natur", product_name_de="Skyr  Natur"))
     assert row["name_de"] is None
+
+
+# --- a product with a name and not all four of kcal, protein, carbs and fat: a row marked incomplete ---
+
+
+def test_a_name_and_none_of_the_four_is_an_incomplete_row():
+    row = map_product(product(nutriments={}))
+    assert row["name"] == "Skyr natur"
+    assert (row["complete"], row["kcal"], row["protein"], row["carbs"], row["fat"]) == (False, None, None, None, None)
+    assert map_product(product(nutriments=None))["complete"] is False
+
+
+def test_a_name_with_kcal_and_protein_only_keeps_those_two():
+    row = map_product(product(nutriments={"energy-kcal_100g": 63, "proteins_100g": 11}))
+    assert (row["complete"], row["kcal"], row["protein"], row["carbs"], row["fat"]) == (False, 63, 11, None, None)
+
+
+def test_an_incomplete_row_maps_everything_else_as_a_complete_row():
+    full = product(product_quantity="500", product_quantity_unit="ml")
+    partial = {**full, "nutriments": {k: v for k, v in full["nutriments"].items() if k != "fat_100g"}}
+    complete, incomplete = map_product(full), map_product(partial)
+    assert (complete["complete"], incomplete["complete"]) == (True, False)
+    assert incomplete == {**complete, "fat": None, "complete": False}
+    assert (incomplete["fiber"], incomplete["sugar"], incomplete["salt"]) == (0, 3.9, 0.1)
+    assert (incomplete["serving_amount"], incomplete["pack_size"], incomplete["basis"], incomplete["brand"]) == (150, 500, "100ml", "Arla")
+
+
+def test_a_figure_that_is_text_no_number_reads_counts_as_missing():
+    row = map_product(product(nutriments={**PRODUCT["nutriments"], "proteins_100g": "abc"}))
+    assert (row["complete"], row["protein"], row["kcal"]) == (False, None, 63)
+
+
+def test_nutrients_and_no_name_is_still_no_row():
+    assert map_product(product(product_name=None, product_name_en=None, product_name_de=None)) is None
+
+
+def test_a_bad_barcode_is_still_no_row_even_without_nutrients():
+    assert map_product(product(code="1234567", nutriments={})) is None
+    assert map_product(product(code="abc")) is None
+
+
+def test_a_product_with_all_four_is_complete():
+    assert map_product(PRODUCT)["complete"] is True
+    zeros = {"energy-kcal_100g": 0, "proteins_100g": 0, "carbohydrates_100g": 0, "fat_100g": 0}
+    assert map_product(product(nutriments=zeros))["complete"] is True
+
+
+SLICE = Path(__file__).parent / "fixtures" / "slice.jsonl"
+
+
+def test_on_the_slice_the_wagner_product_without_nutrients_is_an_incomplete_row_with_its_name():
+    # 4009233006584, Original Wagner: the plan's "Wagner pizza"; in the dump of 4 Dec a name and no nutrients.
+    with SLICE.open("rb") as lines:
+        [wagner] = [map_product(p) for p in read_products(lines) if p["code"] == "4009233006584"]
+    assert wagner["name"] == "Thunfisch mit Zwiebeln und Kräutern"
+    assert wagner["brand"] == "Original Wagner"
+    assert (wagner["complete"], wagner["kcal"], wagner["protein"], wagner["carbs"], wagner["fat"]) == (False, None, None, None, None)

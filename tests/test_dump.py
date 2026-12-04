@@ -206,6 +206,7 @@ def test_the_slice_reads_through_the_rule_and_the_mapping():
     with SLICE.open("rb") as lines:
         rows = [map_product(p) for p in read_products(lines)]
     assert len(rows) == 315
-    assert sum(r is not None for r in rows) == 297
+    assert sum(r is not None and r["complete"] for r in rows) == 297
+    assert sum(r is not None and not r["complete"] for r in rows) == 12
     [pommersche] = [r for r in rows if r and r["barcode"] == "4000405002360"]
     assert (pommersche["kcal"], pommersche["protein"], pommersche["carbs"], pommersche["fat"]) == (221, 7.2, 7.3, 17)

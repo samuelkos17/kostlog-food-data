@@ -1,9 +1,11 @@
-"""One export product -> one row of a country file, or None when Kostlog can't use it.
+"""One export product -> one row of a country file, or None when it has no name or no valid barcode.
 
 A port of the app's `mapOffProduct`, `mapOffPackSize` (src/food-data/off-client.ts) and
-`titleCaseIfShouting` (src/food-data/names.ts), with three differences: a product needs carbs and fat
-as well as kcal and protein, its barcode must be 8 to 14 digits, and its names and brand lose invisible
-characters and doubled spaces (the real export has them, and they break the substring search). The
+`titleCaseIfShouting` (src/food-data/names.ts), with three differences: a product without all four of
+kcal, protein, carbs and fat is a row marked `complete` False with None for what it lacks (the app
+dropped one without kcal or protein and made missing carbs and fat 0), its barcode must be 8 to 14
+digits, and its names and brand lose invisible characters and doubled spaces (the real export has them,
+and they break the substring search). The
 product is a dict shaped as Open Food Facts' API sends one (`product_name_en`, `nutriments["fat_100g"]`,
 ...); `export.py` makes it.
 """
@@ -107,8 +109,6 @@ def map_product(p):
     protein = _num(n.get("proteins_100g"))
     carbs = _num(n.get("carbohydrates_100g"))
     fat = _num(n.get("fat_100g"))
-    if kcal is None or protein is None or carbs is None or fat is None:
-        return None
 
     serving = _num(p.get("serving_quantity"))
     brands = p.get("brands")
@@ -131,4 +131,5 @@ def map_product(p):
         "serving_amount": serving if serving is not None and serving > 0 else None,
         "pack_size": map_pack_size(p),
         "scans": int(scans) if scans is not None else 0,
+        "complete": None not in (kcal, protein, carbs, fat),
     }
