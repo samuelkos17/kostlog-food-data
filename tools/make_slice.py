@@ -45,6 +45,7 @@ def facts(raw):
     schema = raw.get("schema_version")
     nutrition = raw.get("nutrition") or {}
     changed = raw.get("last_modified_t")
+    row = map_product(p)
     return SimpleNamespace(
         code=code,
         tags=tags,
@@ -56,7 +57,7 @@ def facts(raw):
         de_name=de,
         named=bool(main or en or de),
         barcode=BARCODE_RE.fullmatch(code.strip()) is not None,
-        complete=map_product(p) is not None,
+        complete=row is not None and row["complete"],
         scans=scans,
         unit=p["product_quantity_unit"],
         carbs=p["nutriments"]["carbohydrates_100g"],
@@ -98,7 +99,7 @@ PICKS = [
     # What the real export broke: names and a brand with doubled spaces, a line break, a tab, a no-break space,
     # a soft hyphen, a zero-width space, direction marks and a stray control character.
     ("names the build cleans", 9, lambda f: f.code in CLEANED),
-    # The coverage plan's cases ("complete": a row the build keeps today).
+    # The coverage plan's cases ("complete": a complete row, with all four).
     ("Germany's, schema before 1003", 1, lambda f: f.de and not f.new_schema and f.complete),
     ("Germany's, schema 1003 or later", 1, lambda f: f.de and f.new_schema and f.complete),
     ("Germany's, a nutrition set that is prepared only", 1,
