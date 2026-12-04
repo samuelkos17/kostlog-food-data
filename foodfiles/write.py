@@ -23,6 +23,18 @@ def rank_key(row):
     return (-row["scans"], len(row["name"]), row["barcode"])
 
 
+def _storable(v):
+    """Text SQLite can take: a lone surrogate (the dump escapes a few, "\\ud83c", and the mapping and the stage keep
+    them) is dropped, and the spaces around it made one. Anything else is returned as it is."""
+    if not isinstance(v, str):
+        return v
+    try:
+        v.encode("utf-8")
+    except UnicodeEncodeError:
+        return " ".join(v.encode("utf-8", "ignore").decode("utf-8").split())
+    return v
+
+
 def install(path, db):
     """What the phone does with a downloaded file: inflates it into `db` and builds its search index."""
     db = Path(db)
@@ -51,11 +63,11 @@ def write_country(path, country, built_at, products, incomplete):
         con.executescript(SCHEMA)
         con.executemany(
             f"INSERT INTO products (id, {', '.join(COLUMNS)}) VALUES (?, {', '.join('?' * len(COLUMNS))})",
-            ((i, *(r[c] for c in COLUMNS)) for i, r in enumerate(ranked, 1)),
+            ((i, *(_storable(r[c]) for c in COLUMNS)) for i, r in enumerate(ranked, 1)),
         )
         con.executemany(
             f"INSERT INTO incomplete ({', '.join(INCOMPLETE_COLUMNS)}) VALUES ({', '.join('?' * len(INCOMPLETE_COLUMNS))})",
-            (tuple(r[c] for c in INCOMPLETE_COLUMNS) for r in incomplete),
+            (tuple(_storable(r[c]) for c in INCOMPLETE_COLUMNS) for r in incomplete),
         )
         con.executemany(
             "INSERT INTO meta (key, value) VALUES (?, ?)",

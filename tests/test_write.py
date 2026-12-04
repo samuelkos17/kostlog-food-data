@@ -252,3 +252,19 @@ def test_writes_over_an_older_file(tmp_path):
     assert con.execute("SELECT count(*) FROM incomplete").fetchone() == (0,)
     assert con.execute("SELECT value FROM meta WHERE key = 'built_at'").fetchone() == ("2026-11-28",)
     con.close()
+
+
+def test_a_lone_surrogate_in_a_name_or_brand_is_dropped(tmp_path):
+    # The dump escapes a few ("\ud83c", half an emoji), the mapping and the stage keep them, and SQLite takes UTF-8
+    # alone: the character is dropped, and the spaces around it made one.
+    path = tmp_path / "de.sqlite.gz"
+    write_country(
+        path, "de", "2026-11-28",
+        [row("40000001", "Erdbeer \ud83c Joghurt", 5, brand="Ehr\udcffmann")],
+        [incomplete_row("40000011", "Kokosmilch", name_de="Kokos\ud83cmilch \udc00")],
+    )
+    con = installed(path)
+    assert con.execute("SELECT name, brand FROM products").fetchall() == [("Erdbeer Joghurt", "Ehrmann")]
+    assert con.execute("SELECT name, name_de FROM incomplete").fetchall() == [("Kokosmilch", "Kokosmilch")]
+    assert match(con, '{name brand} : "erdbeer joghurt"') == ["Erdbeer Joghurt"]
+    con.close()

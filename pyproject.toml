@@ -1,12 +1,13 @@
 [project]
 name = "foodfiles"
-version = "1.0.0"
-description = "Builds Kostlog's per-country food files from Open Food Facts' export"
+version = "2.0.0"
+description = "Builds Kostlog's per-country food files from Open Food Facts' JSONL dump"
 license = "MIT"
 requires-python = ">=3.12"
-# Every package the workflow installs is pinned to the version built and tested with, pytest's own
-# dependencies and the build backend too, so the monthly run installs no version it wasn't tested with.
-dependencies = ["duckdb==2.0.1"]
+# The build needs no package beyond the standard library. Every package the workflow installs is pinned to the
+# version built and tested with, pytest's own dependencies and the build backend too, so the monthly run installs
+# no version it wasn't tested with.
+dependencies = []
 
 [project.optional-dependencies]
 test = ["pytest==9.2.0", "iniconfig==2.3.1", "packaging==26.4", "pluggy==1.7.0", "pygments==2.21.0"]

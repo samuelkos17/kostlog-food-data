@@ -1,4 +1,5 @@
-# Builds every country's file from Open Food Facts' export and publishes them as a release, data-<date>.
+# Builds every country's file from Open Food Facts' JSONL dump and publishes them as a release, data-<date>.
+# The dump streams from its address through gzip into the build: nothing of it is stored on the runner.
 # Runs on the 2nd of each month and on a manual run; it takes no input from anyone but this repo.
 name: Build the food files
 
@@ -15,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  EXPORT_URL: https://huggingface.co/datasets/openfoodfacts/product-database/resolve/main/food.parquet
+  DUMP_URL: https://static.openfoodfacts.org/data/openfoodfacts-products.jsonl.gz
 
 jobs:
   build:
@@ -37,17 +38,24 @@ jobs:
           .venv/bin/pip install -e '.[test]'
           .venv/bin/python -m pytest
 
-      - name: Download the export
-        run: curl -fsSL --retry 5 -o "$RUNNER_TEMP/food.parquet" "$EXPORT_URL"
-
       - name: Build every country
         run: |
+          set -o pipefail
           tag="data-$(date -u +%F)"
           echo "TAG=$tag" >> "$GITHUB_ENV"
-          .venv/bin/python -m foodfiles.build \
-            --export "$RUNNER_TEMP/food.parquet" \
-            --out out \
-            --base-url "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag"
+          # No --retry on curl: a retry would send the stream's start a second time into the same pipe. A cut
+          # stream fails the pipe (pipefail) and the build refuses it, so the whole build is tried again, from an
+          # empty out each time.
+          for attempt in 1 2 3; do
+            rm -rf out
+            if curl -fsSL "$DUMP_URL" | gzip -dc | .venv/bin/python -I -m foodfiles.build --dump - \
+                --out out --base-url "https://github.com/$GITHUB_REPOSITORY/releases/download/$tag"; then
+              exit 0
+            fi
+            echo "Attempt $attempt of 3 failed" >&2
+            [ "$attempt" = 3 ] || sleep 60
+          done
+          exit 1
 
       - name: Publish the release
         env:
@@ -55,7 +63,7 @@ jobs:
         run: |
           # A second run on the same day replaces that day's release.
           gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$TAG" out/*.sqlite.gz out/index.json \
+          gh release create "$TAG" out/*.sqlite.gz out/index-v2.json \
             --title "$TAG" --notes-file out/RELEASE.md --latest
 
       - name: Keep the newest three releases

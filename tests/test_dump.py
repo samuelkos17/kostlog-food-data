@@ -78,7 +78,7 @@ def test_the_other_nutrients_of_the_set_are_left_out():
 # --- the products ---
 
 
-# The keys of export.py's products: the mapping's fields and the countries.
+# The keys the Parquet reader's products had: the mapping's fields and the countries.
 KEYS = [
     "code", "product_name", "product_name_en", "product_name_de", "brands", "nutriments", "product_quantity",
     "product_quantity_unit", "quantity", "serving_quantity", "countries_tags", "unique_scans_n",

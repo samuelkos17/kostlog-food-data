@@ -7,7 +7,7 @@ dropped one without kcal or protein and made missing carbs and fat 0), its barco
 digits, and its names and brand lose invisible characters and doubled spaces (the real export has them,
 and they break the substring search). The
 product is a dict shaped as Open Food Facts' API sends one (`product_name_en`, `nutriments["fat_100g"]`,
-...); `export.py` makes it.
+...); `dump.py` makes it.
 """
 
 import math
