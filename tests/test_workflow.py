@@ -40,7 +40,7 @@ def test_a_stalled_stream_fails_its_attempt():
 
 def test_no_step_runs_after_a_failed_one():
     # The publish steps run only after a successful build: out/ of a failed one is never published.
-    assert not re.search(r"^\s*(if|continue-on-error):", WORKFLOW, re.M)
+    assert not re.search(r"^\s*(-\s+)?(if|continue-on-error):", WORKFLOW, re.M)
 
 
 def test_no_curl_retries():
