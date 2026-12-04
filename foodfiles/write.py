@@ -1,4 +1,4 @@
-"""One country's file (format 1, `schema.sql`), its MD5 and its sizes.
+"""One country's file (format 2, `schema.sql`), its MD5 and its sizes.
 
 The file travels gzipped with `products_fts` empty, which makes it the smallest download; the phone
 inflates it and builds the index (`install` below does what the phone does).
@@ -14,6 +14,8 @@ COLUMNS = (
     "barcode", "name", "name_en", "name_de", "brand", "basis", "kcal", "protein", "carbs", "fat",
     "fiber", "sugar", "salt", "serving_amount", "pack_size", "scans",
 )
+# The `incomplete` table's: a product without all four nutrients has no rank, so no `scans`.
+INCOMPLETE_COLUMNS = COLUMNS[:-1]
 
 
 def rank_key(row):
@@ -33,10 +35,15 @@ def install(path, db):
         con.close()
 
 
-def write_country(path, country, built_at, rows, limit=None):
-    """Writes `path` (`<cc>.sqlite.gz`). `installedBytes` is the file's size once the phone has installed it."""
+def write_country(path, country, built_at, products, incomplete):
+    """Writes `path` (`<cc>.sqlite.gz`): every one of `products`, the complete rows, ranked, and `incomplete`,
+    the rows without all four nutrients, in a table of their own outside the search index. The result's
+    `products` counts both; `installedBytes` is the file's size once the phone has installed it."""
     path = Path(path)
-    ranked = sorted(rows, key=rank_key)[:limit]
+    ranked = sorted(products, key=rank_key)
+    # By barcode, so the same rows give the same bytes whatever order they came in.
+    incomplete = sorted(incomplete, key=lambda r: r["barcode"])
+    total = len(ranked) + len(incomplete)
     db = path.with_name(path.name.removesuffix(".gz"))
     db.unlink(missing_ok=True)
     con = sqlite3.connect(db)
@@ -47,8 +54,18 @@ def write_country(path, country, built_at, rows, limit=None):
             ((i, *(r[c] for c in COLUMNS)) for i, r in enumerate(ranked, 1)),
         )
         con.executemany(
+            f"INSERT INTO incomplete ({', '.join(INCOMPLETE_COLUMNS)}) VALUES ({', '.join('?' * len(INCOMPLETE_COLUMNS))})",
+            (tuple(r[c] for c in INCOMPLETE_COLUMNS) for r in incomplete),
+        )
+        con.executemany(
             "INSERT INTO meta (key, value) VALUES (?, ?)",
-            [("format", "1"), ("country", country), ("built_at", built_at), ("products", str(len(ranked)))],
+            [
+                ("format", "2"),
+                ("country", country),
+                ("built_at", built_at),
+                ("products", str(total)),
+                ("incomplete", str(len(incomplete))),
+            ],
         )
         con.commit()
         con.execute("VACUUM")
@@ -60,7 +77,8 @@ def write_country(path, country, built_at, rows, limit=None):
     installed = db.stat().st_size
     db.unlink()
     return {
-        "products": len(ranked),
+        "products": total,
+        "incomplete": len(incomplete),
         "bytes": len(data),
         "installedBytes": installed,
         "md5": hashlib.md5(data).hexdigest(),

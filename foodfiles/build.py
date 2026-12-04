@@ -1,6 +1,6 @@
-"""The command: every country's file, index.json and RELEASE.md.
+"""The command: every country's file, index-v2.json and RELEASE.md.
 
-    python -m foodfiles.build --export <path or URL> --out <dir> --base-url <URL> [--countries de,at] [--limit 300000]
+    python -m foodfiles.build --export <path or URL> --out <dir> --base-url <URL> [--countries de,at]
 """
 
 import argparse
@@ -13,8 +13,6 @@ from foodfiles.countries import TAXONOMY_URL, countries_by_tag, load_taxonomy
 from foodfiles.export import export_date, read_products, usable_by_country
 from foodfiles.write import write_country
 
-LIMIT = 300_000
-
 
 def parse(argv):
     parser = argparse.ArgumentParser(prog="python -m foodfiles.build", description=__doc__.split("\n")[0])
@@ -22,7 +20,6 @@ def parse(argv):
     parser.add_argument("--out", required=True, type=Path, help="the folder for the files")
     parser.add_argument("--base-url", required=True, help="the address the files will be served from")
     parser.add_argument("--countries", help="only these countries, by code: de,at")
-    parser.add_argument("--limit", type=int, default=LIMIT, help=f"at most this many products a file ({LIMIT:,})")
     parser.add_argument("--taxonomy", default=TAXONOMY_URL, help="Open Food Facts' countries taxonomy, a URL or a path")
     return parser.parse_args(argv)
 
@@ -36,7 +33,7 @@ def release_notes(built_at, index):
     products = sum(c["products"] for c in countries.values())
     return f"""# Kostlog food data, {built_at}
 
-One gzipped SQLite file per country (format 1) and `index.json`, built from Open Food Facts' export of {built_at}:
+One gzipped SQLite file per country (format 2) and `index-v2.json`, built from Open Food Facts' export of {built_at}:
 {count_countries(len(countries))}, {products:,} products in all (a product sold in several countries is in each of their files).
 
 The data is from [Open Food Facts](https://world.openfoodfacts.org) and is under the
@@ -64,9 +61,10 @@ def main(argv=None):
 
     args.out.mkdir(parents=True, exist_ok=True)
     base = args.base_url.rstrip("/")
-    index = {"format": 1, "builtAt": built_at, "countries": {}}
+    index = {"format": 2, "builtAt": built_at, "countries": {}}
     for code in sorted(by_country):
-        stats = write_country(args.out / f"{code}.sqlite.gz", code, built_at, by_country[code], args.limit)
+        # The Parquet export's rows are the complete ones alone (`usable_by_country`).
+        stats = write_country(args.out / f"{code}.sqlite.gz", code, built_at, by_country[code], [])
         index["countries"][code] = {
             "nameEn": names[code]["nameEn"],
             "nameDe": names[code]["nameDe"],
@@ -77,7 +75,7 @@ def main(argv=None):
             "md5": stats["md5"],
         }
         print(f"{code}: {stats['products']:,} products, {stats['bytes']:,} bytes", flush=True)
-    (args.out / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (args.out / "index-v2.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (args.out / "RELEASE.md").write_text(release_notes(built_at, index), encoding="utf-8")
     print(f"{count_countries(len(index['countries']))}, export of {built_at}, {time.monotonic() - started:.0f} s", flush=True)
 

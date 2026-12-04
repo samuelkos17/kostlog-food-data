@@ -38,6 +38,25 @@ ROWS = [
 ]
 
 
+def incomplete_row(barcode, name, **changes):
+    """A row as `map_product` gives one without all four of kcal, protein, carbs and fat."""
+    return {
+        **row(barcode, name, 3, kcal=None, protein=None, carbs=None, fat=None),
+        "complete": False,
+        **changes,
+    }
+
+
+INCOMPLETE = [
+    incomplete_row("40000012", "Kokosmilch", basis="100ml", kcal=180, protein=1.5, brand="Thai Garden"),
+    incomplete_row("40000011", "Gewürzmischung Gyros", brand="Ostmann", pack_size=40),
+]
+INCOMPLETE_COLUMNS = [
+    "barcode", "name", "name_en", "name_de", "brand", "basis", "kcal", "protein", "carbs", "fat",
+    "fiber", "sugar", "salt", "serving_amount", "pack_size",
+]
+
+
 def installed(path):
     """The file as the phone leaves it: inflated, its index built."""
     db = path.with_name(path.name.removesuffix(".gz") + ".installed")
@@ -48,7 +67,7 @@ def installed(path):
 @pytest.fixture
 def written(tmp_path):
     path = tmp_path / "de.sqlite.gz"
-    stats = write_country(path, "de", "2026-11-28", ROWS)
+    stats = write_country(path, "de", "2026-11-28", ROWS, INCOMPLETE)
     con = installed(path)
     yield path, stats, con
     con.close()
@@ -59,18 +78,34 @@ def test_the_sqlite_in_use_is_3_45_or_later():
     assert sqlite3.sqlite_version_info >= (3, 45, 0)
 
 
-def test_user_version_is_1(written):
+def test_user_version_is_2(written):
     _, _, con = written
-    assert con.execute("PRAGMA user_version").fetchone() == (1,)
+    assert con.execute("PRAGMA user_version").fetchone() == (2,)
 
 
-def test_meta_holds_format_country_built_at_and_products(written):
+def test_the_file_has_both_tables(written):
+    _, _, con = written
+    tables = {name for (name,) in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    assert {"meta", "products", "products_fts", "incomplete"} <= tables
+
+
+def test_incomplete_is_keyed_by_barcode_without_rowid_and_without_another_index(written):
+    _, _, con = written
+    with pytest.raises(sqlite3.OperationalError):
+        con.execute("SELECT rowid FROM incomplete")
+    assert con.execute("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'incomplete'").fetchall() == []
+    assert [r[1] for r in con.execute("PRAGMA table_info(incomplete)") if r[5]] == ["barcode"]
+
+
+def test_meta_holds_format_country_built_at_products_and_incomplete(written):
+    # `products` is every product of the file, both tables; `incomplete` how many are in `incomplete`.
     _, _, con = written
     assert dict(con.execute("SELECT key, value FROM meta")) == {
-        "format": "1",
+        "format": "2",
         "country": "de",
         "built_at": "2026-11-28",
-        "products": "5",
+        "products": "7",
+        "incomplete": "2",
     }
 
 
@@ -85,7 +120,7 @@ def test_id_is_the_rank_most_scanned_then_shorter_name_then_barcode(written):
     ]
     # Same scans, same length: the barcode decides.
     path = written[0].with_name("tie.sqlite.gz")
-    write_country(path, "de", "2026-11-28", [row("40000009", "Kakao", 1), row("40000008", "Kakao", 1)])
+    write_country(path, "de", "2026-11-28", [row("40000009", "Kakao", 1), row("40000008", "Kakao", 1)], [])
     tie = installed(path)
     assert tie.execute("SELECT barcode FROM products ORDER BY id").fetchall() == [("40000008",), ("40000009",)]
     tie.close()
@@ -98,13 +133,43 @@ def test_a_row_holds_every_field(written):
     assert milk == {"id": 1, **row("40000002", "Vollmilch", 50, name_en="Whole milk")}
 
 
-def test_limit_keeps_the_most_scanned(tmp_path):
+def test_every_complete_row_is_written_in_rank_order_however_many(tmp_path):
+    # No cap: more rows than any limit a test ever used, every one in the file, ranked.
+    rows = [row(f"{50000000 + i}", f"Produkt {i % 97}", i % 13) for i in range(1000)]
     path = tmp_path / "de.sqlite.gz"
-    stats = write_country(path, "de", "2026-11-28", ROWS, limit=3)
+    stats = write_country(path, "de", "2026-11-28", rows, [])
     con = installed(path)
-    assert [b for (b,) in con.execute("SELECT barcode FROM products ORDER BY id")] == ["40000002", "40000001", "40000004"]
-    assert con.execute("SELECT value FROM meta WHERE key = 'products'").fetchone() == ("3",)
-    assert stats["products"] == 3
+    expected = [r["barcode"] for r in sorted(rows, key=lambda r: (-r["scans"], len(r["name"]), r["barcode"]))]
+    assert [b for (b,) in con.execute("SELECT barcode FROM products ORDER BY id")] == expected
+    assert con.execute("SELECT value FROM meta WHERE key = 'products'").fetchone() == ("1000",)
+    assert stats["products"] == 1000
+    con.close()
+
+
+def test_every_incomplete_row_is_in_incomplete_with_its_nones_as_null(written):
+    _, _, con = written
+    con.row_factory = sqlite3.Row
+    got = [dict(r) for r in con.execute("SELECT * FROM incomplete ORDER BY barcode")]
+    assert got == [{c: r[c] for c in INCOMPLETE_COLUMNS} for r in sorted(INCOMPLETE, key=lambda r: r["barcode"])]
+    assert got[0]["kcal"] is None and got[0]["carbs"] is None
+    con.row_factory = None
+    assert con.execute("SELECT count(*) FROM products WHERE barcode IN ('40000011', '40000012')").fetchone() == (0,)
+
+
+def test_the_search_index_finds_no_incomplete_product(written):
+    _, _, con = written
+    assert match(con, '{name name_en name_de brand} : "kokos"') == []
+    assert match(con, '{name name_en name_de brand} : "ostmann"') == []
+    assert con.execute("SELECT count(*) FROM products_fts").fetchone() == (len(ROWS),)
+
+
+def test_a_country_with_no_incomplete_row_has_an_empty_incomplete_table(tmp_path):
+    path = tmp_path / "de.sqlite.gz"
+    stats = write_country(path, "de", "2026-11-28", ROWS, [])
+    con = installed(path)
+    assert con.execute("SELECT count(*) FROM incomplete").fetchone() == (0,)
+    assert con.execute("SELECT value FROM meta WHERE key = 'incomplete'").fetchone() == ("0",)
+    assert (stats["products"], stats["incomplete"]) == (5, 0)
     con.close()
 
 
@@ -142,7 +207,7 @@ def test_the_index_holds_the_brand_and_the_names_by_column(written):
 def test_the_file_travels_gzipped_and_the_phone_builds_its_index(tmp_path):
     # The smallest download: the phone inflates it and builds products_fts with 'rebuild'.
     path = tmp_path / "de.sqlite.gz"
-    write_country(path, "de", "2026-11-28", ROWS)
+    write_country(path, "de", "2026-11-28", ROWS, INCOMPLETE)
     assert [p.name for p in tmp_path.iterdir()] == ["de.sqlite.gz"]
     unpacked = tmp_path / "unpacked.sqlite"
     unpacked.write_bytes(gzip.decompress(path.read_bytes()))
@@ -157,16 +222,21 @@ def test_the_file_travels_gzipped_and_the_phone_builds_its_index(tmp_path):
 def test_the_same_rows_give_the_same_bytes(tmp_path):
     # No time in the gzip header, so a build that changed nothing keeps its MD5.
     first, second = tmp_path / "a.sqlite.gz", tmp_path / "b.sqlite.gz"
-    write_country(first, "de", "2026-11-28", ROWS)
-    write_country(second, "de", "2026-11-28", ROWS)
+    write_country(first, "de", "2026-11-28", ROWS, INCOMPLETE)
+    write_country(second, "de", "2026-11-28", ROWS, INCOMPLETE)
     assert first.read_bytes() == second.read_bytes()
+    # The order the rows come in changes nothing.
+    third = tmp_path / "c.sqlite.gz"
+    write_country(third, "de", "2026-11-28", ROWS[::-1], INCOMPLETE[::-1])
+    assert third.read_bytes() == first.read_bytes()
 
 
-def test_returns_the_count_the_sizes_and_the_files_md5(written):
+def test_returns_the_counts_the_sizes_and_the_files_md5(written):
     path, stats, _ = written
     data = path.read_bytes()
     assert stats == {
-        "products": 5,
+        "products": 7,
+        "incomplete": 2,
         "bytes": len(data),
         "installedBytes": path.with_name("de.sqlite.installed").stat().st_size,
         "md5": hashlib.md5(data).hexdigest(),
@@ -175,9 +245,10 @@ def test_returns_the_count_the_sizes_and_the_files_md5(written):
 
 def test_writes_over_an_older_file(tmp_path):
     path = tmp_path / "de.sqlite.gz"
-    write_country(path, "de", "2026-11-01", ROWS)
-    write_country(path, "de", "2026-11-28", ROWS[:2])
+    write_country(path, "de", "2026-11-01", ROWS, INCOMPLETE)
+    write_country(path, "de", "2026-11-28", ROWS[:2], [])
     con = installed(path)
     assert con.execute("SELECT count(*) FROM products").fetchone() == (2,)
+    assert con.execute("SELECT count(*) FROM incomplete").fetchone() == (0,)
     assert con.execute("SELECT value FROM meta WHERE key = 'built_at'").fetchone() == ("2026-11-28",)
     con.close()

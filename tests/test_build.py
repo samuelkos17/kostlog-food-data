@@ -18,7 +18,7 @@ BASE = "http://127.0.0.1:8090"
 
 def build(out, *extra):
     main(["--export", SLICE, "--out", str(out), "--base-url", BASE, "--taxonomy", TAXONOMY, *extra])
-    return json.loads((out / "index.json").read_text())
+    return json.loads((out / "index-v2.json").read_text())
 
 
 @pytest.fixture(scope="module")
@@ -30,12 +30,13 @@ def out(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def index(out):
-    return json.loads((out / "index.json").read_text())
+    return json.loads((out / "index-v2.json").read_text())
 
 
-def test_the_index_has_format_1_and_the_exports_date(index):
-    assert index["format"] == 1
+def test_the_index_is_index_v2_with_format_2_and_the_exports_date(out, index):
+    assert index["format"] == 2
     assert index["builtAt"] == export_date(SLICE)
+    assert not (out / "index.json").exists()
 
 
 def installed(gz, tmp_path):
@@ -60,10 +61,22 @@ def test_each_country_has_its_names_count_address_sizes_and_md5(out, index, tmp_
     con.close()
 
 
+def test_each_file_is_format_2_with_its_complete_rows_and_no_incomplete_one(out, index, tmp_path):
+    # The Parquet command (Task 7 replaces it) hands over the complete rows alone.
+    for cc, entry in index["countries"].items():
+        (tmp_path / cc).mkdir()
+        con = installed(out / f"{cc}.sqlite.gz", tmp_path / cc)
+        assert con.execute("PRAGMA user_version").fetchone() == (2,)
+        assert con.execute("SELECT count(*) FROM incomplete").fetchone() == (0,)
+        meta = dict(con.execute("SELECT key, value FROM meta"))
+        assert (meta["format"], meta["products"], meta["incomplete"]) == ("2", str(entry["products"]), "0")
+        con.close()
+
+
 def test_every_country_with_a_usable_product_has_an_entry_and_a_file(out, index):
     usable = usable_by_country(read_products(SLICE), countries_by_tag(json.loads(Path(TAXONOMY).read_text())))
     assert set(index["countries"]) == set(usable)
-    assert {p.name for p in out.iterdir()} == {f"{cc}.sqlite.gz" for cc in usable} | {"index.json", "RELEASE.md"}
+    assert {p.name for p in out.iterdir()} == {f"{cc}.sqlite.gz" for cc in usable} | {"index-v2.json", "RELEASE.md"}
     for cc, entry in index["countries"].items():
         assert entry["products"] == len(usable[cc]) > 0
         assert entry["file"] == f"{BASE}/{cc}.sqlite.gz"
@@ -82,7 +95,7 @@ def test_a_country_with_no_usable_product_has_no_entry(tmp_path):
     path.write_text(json.dumps(taxonomy))
     out = tmp_path / "out"
     main(["--export", SLICE, "--out", str(out), "--base-url", BASE, "--taxonomy", str(path)])
-    index = json.loads((out / "index.json").read_text())
+    index = json.loads((out / "index-v2.json").read_text())
     assert "tv" not in index["countries"]
     assert not (out / "tv.sqlite.gz").exists()
 
@@ -92,6 +105,7 @@ def test_the_release_notes_name_the_licence_the_source_and_the_date(out, index):
     assert "ODbL 1.0" in notes
     assert "Open Food Facts" in notes
     assert index["builtAt"] in notes
+    assert "format 2" in notes and "`index-v2.json`" in notes
 
 
 def test_countries_builds_only_those(tmp_path):
@@ -100,22 +114,16 @@ def test_countries_builds_only_those(tmp_path):
     assert {p.name for p in tmp_path.glob("*.sqlite.gz")} == {"de.sqlite.gz", "at.sqlite.gz"}
 
 
-def test_limit_keeps_the_most_scanned(tmp_path, out):
-    capped = build(tmp_path / "capped", "--countries", "de", "--limit", "3")
-    assert capped["countries"]["de"]["products"] == 3
-    query = "SELECT barcode FROM products WHERE id <= 3 ORDER BY id"
-    (tmp_path / "full").mkdir()
-    con = installed(tmp_path / "capped" / "de.sqlite.gz", tmp_path)
-    full = installed(out / "de.sqlite.gz", tmp_path / "full")
-    assert con.execute("SELECT count(*) FROM products").fetchone() == (3,)
-    assert con.execute(query).fetchall() == full.execute(query).fetchall()
-    con.close()
-    full.close()
+def test_limit_is_an_unknown_option(tmp_path):
+    with pytest.raises(SystemExit) as stop:
+        build(tmp_path, "--countries", "de", "--limit", "3")
+    assert stop.value.code not in (0, None)
+    assert not (tmp_path / "index-v2.json").exists()
 
 
 def test_a_trailing_slash_on_the_base_url_is_not_doubled(tmp_path):
     main(["--export", SLICE, "--out", str(tmp_path), "--base-url", BASE + "/", "--taxonomy", TAXONOMY, "--countries", "at"])
-    index = json.loads((tmp_path / "index.json").read_text())
+    index = json.loads((tmp_path / "index-v2.json").read_text())
     assert index["countries"]["at"]["file"] == f"{BASE}/at.sqlite.gz"
 
 
@@ -124,7 +132,7 @@ def test_an_unknown_code_in_countries_stops_the_build(tmp_path):
         build(tmp_path, "--countries", "de,xx")
     assert stop.value.code not in (0, None)
     assert "xx" in str(stop.value.code)
-    assert not (tmp_path / "index.json").exists()
+    assert not (tmp_path / "index-v2.json").exists()
 
 
 def test_the_release_notes_of_one_country_say_country(tmp_path):
