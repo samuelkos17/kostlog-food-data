@@ -90,3 +90,29 @@ def test_the_schedule_tag_replacement_and_keep_three_stay():
     assert 'tag="data-$(date -u +%F)"' in BUILD
     assert 'gh release delete "$TAG" --yes --cleanup-tag' in WORKFLOW
     assert "Keep the newest three releases" in steps()
+
+
+PUBLISH = steps()["Publish the release"]
+
+
+def test_the_release_is_a_draft_until_every_file_is_up():
+    # A draft has no files at first: none goes up with the create, so phones never see a release missing some.
+    create = re.search(r'gh release create "\$TAG"[^\n]*', PUBLISH)
+    assert create
+    assert "--draft" in create.group(0)
+    assert ".sqlite.gz" not in create.group(0)
+    assert "index-v2.json" not in create.group(0)
+    publish = re.search(r'gh release edit "\$TAG" --draft=false --latest', PUBLISH)
+    assert publish
+    assert PUBLISH.index("gh release upload") < publish.start()
+
+
+def test_the_files_go_up_one_at_a_time_with_a_pause_and_retries():
+    # 237 files uploaded at once broke GitHub's secondary rate limit (the first run, 8 Dec 2026).
+    loop = re.search(r"for f in out/\*\.sqlite\.gz out/index-v2\.json; do\n(.*?)\n          done", PUBLISH, re.S)
+    assert loop
+    body = loop.group(1)
+    assert 'gh release upload "$TAG" "$f" --clobber' in body
+    assert re.search(r"for try in 1 2 3 4 5; do", body)
+    assert re.search(r"sleep \$\(\(try \* 60\)\)", body)
+    assert re.search(r"\n            sleep 2$", body)

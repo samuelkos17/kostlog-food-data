@@ -145,7 +145,8 @@ streams the dump into the build of every country under `set -o pipefail`, with n
 (a retry would send the stream's start into the same pipe a second time); a failed build is tried
 again from an emptied `out`, three times at most. It then publishes a release `data-<date>` with every
 country's file and `index-v2.json`, with `RELEASE.md` as its notes, and deletes all but the newest
-three releases.
+three releases. The release stays a draft until every file is up, and the files go up one at a time
+with a pause, each tried up to five times: all of them at once broke GitHub's secondary rate limit.
 
 ## Licence
 
